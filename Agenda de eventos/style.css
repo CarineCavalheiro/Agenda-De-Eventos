@@ -1,0 +1,566 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f8f8f8;
+  display: flex;
+  justify-content: center;
+  padding: 30px;
+  margin: 0;
+  min-height: 100vh;
+  align-items: center;
+}
+
+#app {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 10px;
+  width: 90vw;
+  max-width: 1200px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+h1 {
+  color: #6e0f05;
+  margin-bottom: 30px;
+}
+
+h2 {
+  color: #333;
+  margin-bottom: 20px;
+  font-size: 1.8em;
+}
+
+/* Dashboard */
+.dashboard {
+  margin-bottom: 40px;
+  text-align: left;
+}
+
+.dashboard h2 {
+  text-align: center;
+  color: #6e0f05;
+  margin-bottom: 30px;
+}
+
+/* Alinhar os cards do dashboard em linha, centralizados e responsivos */
+.dashboard-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.dashboard-card {
+  flex: 1 1 80px;
+  max-width: 200px;
+  min-width: 80px;
+  background: #8a1c1c;
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px #0001;
+  padding: 8px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75em;
+  transition: transform 0.15s;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.card-content h3 {
+  margin: 0 0 2px 0;
+  font-size: 0.8em;
+  opacity: 0.9;
+}
+
+.card-value {
+  margin: 0;
+  font-size: 1em;
+  font-weight: bold;
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.card-icon {
+  font-size: 2.5em;
+  margin-right: 20px;
+  min-width: 60px;
+}
+
+.card-content h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.1em;
+  opacity: 0.9;
+}
+
+.card-value {
+  margin: 0;
+  font-size: 2em;
+  font-weight: bold;
+}
+
+.dashboard-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 50px;
+  margin-top: 48px;
+  margin-bottom: 48px;
+  justify-items: center;
+  align-items: center;
+}
+
+.chart-container {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.chart-container h3 {
+  margin: 0 0 20px 0;
+  color: #333;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+.chart {
+  min-height: 200px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 0;
+}
+
+.chart-bar {
+  background: linear-gradient(to top, #6e0f05, #8b1a0a);
+  border-radius: 5px 5px 0 0;
+  min-width: 30px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.chart-bar:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px rgba(110, 15, 5, 0.3);
+}
+
+.chart-bar-label {
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8em;
+  color: #666;
+  white-space: nowrap;
+}
+
+.chart-bar-value {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8em;
+  color: #6e0f05;
+  font-weight: bold;
+}
+
+.chart-pie {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
+
+.pie-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f8f8f8;
+  min-width: 150px;
+}
+
+.pie-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.pie-label {
+  font-weight: bold;
+  color: #333;
+}
+
+.pie-value {
+  margin-left: auto;
+  color: #6e0f05;
+  font-weight: bold;
+}
+
+.section-divider {
+  margin: 40px 0 30px 0;
+  padding: 20px 0;
+  border-top: 2px solid #e0e0e0;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.section-divider h2 {
+  margin: 0;
+  color: #6e0f05;
+  font-size: 1.5em;
+}
+
+/* Estilos para campos de entrada */
+input[type="text"], input[type="date"], input[type="number"] {
+  width: 100%;
+  max-width: 300px;
+  padding: 12px;
+  margin: 8px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus {
+  outline: none;
+  border-color: #6e0f05;
+  box-shadow: 0 0 5px rgba(110, 15, 5, 0.3);
+}
+
+/* Estilos para botões */
+button {
+  background-color: #6e0f05;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 5px;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #8b1a0a;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+/* Estilos para botões na tabela */
+table button {
+  padding: 6px 12px;
+  font-size: 12px;
+  margin: 2px;
+}
+
+/* Estilos para a tabela */
+table {
+  margin-top: 20px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th, table td {
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #ddd;
+}
+
+table th {
+  background-color: #6e0f05;
+  color: white;
+  font-weight: bold;
+}
+
+table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+table tr:hover {
+  background-color: #f0f0f0;
+}
+
+/* Modal de Edição */
+/* Modal escondido por padrão */
+.modal {
+  display: none; /* 🔴 Isso faz o modal não aparecer sem ser chamado */
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.5);
+}
+
+/* Conteúdo do modal */
+.modal-content {
+  background: #fff;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 10px;
+  width: 400px;
+  max-width: 90%;
+}
+
+.modal-header {
+  background: linear-gradient(135deg, #6e0f05, #8b1a0a);
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.3em;
+}
+
+.close {
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.3s ease;
+  line-height: 1;
+  padding: 0;
+  background: none;
+  border: none;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close:hover {
+  color: #ffcccc;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: bold;
+  color: #333;
+  font-size: 13px;
+}
+
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: #6e0f05;
+  box-shadow: 0 0 6px rgba(110, 15, 5, 0.2);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 60px;
+  font-family: inherit;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e0e0e0;
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding-bottom: 5px;
+}
+
+.btn-cancelar {
+  background-color: #6c757d;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+.btn-cancelar:hover {
+  background-color: #5a6268;
+}
+
+.btn-salvar {
+  background-color: #6e0f05;
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+.btn-salvar:hover {
+  background-color: #8b1a0a;
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+#calendar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.month {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  flex-basis: 22%;
+  min-width: 180px;
+  background: #fafafa;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  box-sizing: border-box;
+  padding: 8px;
+}
+
+.month-header {
+  background: #6e0f05;
+  color: white;
+  font-weight: bold;
+  padding: 6px 0;
+  border-radius: 6px 6px 0 0;
+  font-size: 1.1em;
+  user-select: none;
+}
+
+.days-header, .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-top: 6px;
+  user-select: none;
+}
+
+.days-header div {
+  font-weight: bold;
+  font-size: 0.75em;
+  color: #333;
+  padding-bottom: 4px;
+}
+
+.days div {
+  margin: 4px;
+  padding: 8px 0;
+  border-radius: 50%;
+  cursor: default;
+  transition: background-color 0.3s ease;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.available {
+  background-color: #27ae6011;
+  color: #333;
+}
+
+.available:hover {
+  background-color: #6e0f05;
+  color: white;
+  cursor: pointer;
+}
+
+.occupied {
+  background-color: #27ae60;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pending {
+  background-color: #f1c40f;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pending:hover {
+  background-color: #d4ac0d;
+}
+
+a {
+  display: block;
+  margin-top: 20px;
+  text-decoration: none;
+  color: #6e0f05;
+  font-weight: bold;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Estilos para a página do calendário */
+#calendarApp {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 10px;
+  width: 95vw;
+  max-width: 1400px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  text-align: center;
+}

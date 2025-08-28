@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda de Eventos - Bar de Drinks</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="app">
+    <h1>Agenda de Eventos - Bar de Drinks</h1>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard">
+      <h2>Dashboard</h2>
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <div class="card-content">
+            <h3>Valor Total dos Orçamentos</h3>
+            <p class="card-value" id="valorTotalOrcamentos">R$ 0,00</p>
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-content">
+            <h3>Valor Total Aceito</h3>
+            <p class="card-value" id="valorTotalAceito">R$ 0,00</p>
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-content">
+            <h3>Total de Eventos</h3>
+            <p class="card-value" id="totalEventos">0</p>
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-content">
+            <h3>Eventos Aceitos</h3>
+            <p class="card-value" id="eventosAceitos">0</p>
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-content">
+            <h3>Eventos Pendentes</h3>
+            <p class="card-value" id="eventosPendentes">0</p>
+          </div>
+        </div>
+      </div>
+      <div class="dashboard-charts">
+        <div class="chart-container">
+          <h3>Eventos por Mês</h3>
+          <canvas id="chartMeses"></canvas>
+        </div>
+        <div class="chart-container">
+          <h3>Status dos Eventos</h3>
+          <canvas id="chartStatus"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">
+      <h2>Cadastrar Novo Evento</h2>
+    </div>
+
+    <form id="formOrcamento" onsubmit="adicionarOrcamento(event)">
+      <input type="text" id="cliente" placeholder="Nome do Cliente" required />
+      <input type="text" id="telefone" placeholder="Telefone do Cliente" required />
+      <input type="text" id="cidade" placeholder="Cidade" required />
+      <input type="date" id="data" placeholder="Data do evento" required />
+      <input type="number" id="valor" placeholder="Valor (R$)" required />
+      <input type="text" id="descricao" placeholder="Descrição do evento" required />
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <div id="listaOrcamentos"></div>
+
+    <a href="datas.html" style="display:block;margin-top:32px;">Ver datas agendadas (Calendário)</a>
+  </div>
+
+  <!-- Modal de Edição -->
+  <div id="modalEdicao" class="modal">
+    <div class="modal-content">
+      <h3>Editar Evento</h3>
+      <form id="formEdicao" onsubmit="salvarEdicao(event)">
+        <input type="text" id="editCliente" placeholder="Nome do Cliente" required />
+        <input type="text" id="editTelefone" placeholder="Telefone do Cliente" required />
+        <input type="text" id="editCidade" placeholder="Cidade" required />
+        <input type="date" id="editData" placeholder="Data do evento" required />
+        <input type="number" id="editValor" placeholder="Valor (R$)" required />
+        <input type="text" id="editDescricao" placeholder="Descrição do evento" required />
+        <button type="submit">Salvar</button>
+        <button type="button" onclick="fecharModal()">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let orcamentos = JSON.parse(localStorage.getItem("orcamentos")) || [];
+    const listaOrcamentos = document.getElementById("listaOrcamentos");
+    let eventoEmEdicao = null;
+
+    function formatarValorBR(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function adicionarOrcamento(e) {
+      e.preventDefault();
+      const cliente = document.getElementById("cliente").value.trim();
+      const telefone = document.getElementById("telefone").value.trim();
+      const cidade = document.getElementById("cidade").value.trim();
+      const data = document.getElementById("data").value; // YYYY-MM-DD
+      const valor = document.getElementById("valor").value.trim();
+      const descricao = document.getElementById("descricao").value.trim();
+
+      if (!cliente || !telefone || !cidade || !data || !valor || !descricao) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      // Não permitir eventos na mesma data
+      const eventoExistente = orcamentos.find(evento => evento.data === data);
+      if (eventoExistente) {
+        alert("Já existe um evento cadastrado para esta data!");
+        return;
+      }
+
+      const novoOrcamento = { cliente, telefone, cidade, data, valor, descricao, status: "pendente" };
+      orcamentos.push(novoOrcamento);
+      salvarDados();
+      renderizarLista();
+      atualizarDashboard();
+      limparCampos();
+    }
+
+    function limparCampos() {
+      document.getElementById("cliente").value = "";
+      document.getElementById("telefone").value = "";
+      document.getElementById("cidade").value = "";
+      document.getElementById("data").value = "";
+      document.getElementById("valor").value = "";
+      document.getElementById("descricao").value = "";
+    }
+
+    function salvarDados() {
+      localStorage.setItem("orcamentos", JSON.stringify(orcamentos));
+    }
+
+    function aceitarEvento(index) {
+      orcamentos[index].status = "aceito";
+      salvarDados();
+      renderizarLista();
+      atualizarDashboard();
+    }
+
+    function editarEvento(index) {
+      eventoEmEdicao = index;
+      const evento = orcamentos[index];
+      document.getElementById("editCliente").value = evento.cliente;
+      document.getElementById("editTelefone").value = evento.telefone;
+      document.getElementById("editCidade").value = evento.cidade;
+      document.getElementById("editData").value = evento.data;
+      document.getElementById("editValor").value = evento.valor;
+      document.getElementById("editDescricao").value = evento.descricao;
+      document.getElementById("modalEdicao").style.display = "flex";
+    }
+
+    function fecharModal() {
+      document.getElementById("modalEdicao").style.display = "none";
+    }
+
+    function salvarEdicao(event) {
+      event.preventDefault();
+      const cliente = document.getElementById("editCliente").value.trim();
+      const telefone = document.getElementById("editTelefone").value.trim();
+      const cidade = document.getElementById("editCidade").value.trim();
+      const data = document.getElementById("editData").value; // YYYY-MM-DD
+      const valor = document.getElementById("editValor").value.trim();
+      const descricao = document.getElementById("editDescricao").value.trim();
+
+      // Não permitir mudar para uma data já cadastrada (exceto o próprio evento)
+      const eventoExistente = orcamentos.find((evento, idx) => evento.data === data && idx !== eventoEmEdicao);
+      if (eventoExistente) {
+        alert("Já existe um evento cadastrado para esta data!");
+        return;
+      }
+
+      orcamentos[eventoEmEdicao] = { ...orcamentos[eventoEmEdicao], cliente, telefone, cidade, data, valor, descricao };
+      salvarDados();
+      renderizarLista();
+      atualizarDashboard();
+      fecharModal();
+    }
+
+    function excluirEvento(index) {
+      if (confirm("Tem certeza que deseja excluir este evento?")) {
+        orcamentos.splice(index, 1);
+        salvarDados();
+        renderizarLista();
+        atualizarDashboard();
+      }
+    }
+
+    function renderizarLista() {
+      if (!listaOrcamentos) return;
+      if (orcamentos.length === 0) {
+        listaOrcamentos.innerHTML = "<p>Nenhum evento cadastrado.</p>";
+        return;
+      }
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Telefone</th>
+              <th>Cidade</th>
+              <th>Data</th>
+              <th>Valor (R$)</th>
+              <th>Descrição</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      orcamentos.forEach((evento, idx) => {
+        html += `
+          <tr>
+            <td>${evento.cliente}</td>
+            <td>${evento.telefone}</td>
+            <td>${evento.cidade}</td>
+            <td>${formatarData(evento.data)}</td>
+            <td>${formatarValorBR(Number(evento.valor))}</td>
+            <td>${evento.descricao}</td>
+            <td class="status-${evento.status}">${evento.status.charAt(0).toUpperCase() + evento.status.slice(1)}</td>
+            <td>
+              ${evento.status === "pendente" ? `<button class="btn btn-aceitar" onclick="aceitarEvento(${idx})">Aceitar</button>` : ""}
+              <button class="btn btn-editar" onclick="editarEvento(${idx})">Editar</button>
+              <button class="btn btn-excluir" onclick="excluirEvento(${idx})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += "</tbody></table>";
+      listaOrcamentos.innerHTML = html;
+    }
+
+    function atualizarDashboard() {
+      atualizarCards();
+      atualizarGraficoMeses();
+      atualizarGraficoStatus();
+    }
+
+    function atualizarCards() {
+      const valorTotalOrcamentos = orcamentos.reduce((total, evento) => total + Number(evento.valor), 0);
+      const valorTotalAceito = orcamentos
+        .filter(evento => evento.status === 'aceito')
+        .reduce((total, evento) => total + Number(evento.valor), 0);
+      const totalEventos = orcamentos.length;
+      const eventosAceitos = orcamentos.filter(evento => evento.status === 'aceito').length;
+      const eventosPendentes = orcamentos.filter(evento => evento.status === 'pendente').length;
+
+      document.getElementById('valorTotalOrcamentos').textContent = formatarValorBR(valorTotalOrcamentos);
+      document.getElementById('valorTotalAceito').textContent = formatarValorBR(valorTotalAceito);
+      document.getElementById('totalEventos').textContent = totalEventos;
+      document.getElementById('eventosAceitos').textContent = eventosAceitos;
+      document.getElementById('eventosPendentes').textContent = eventosPendentes;
+    }
+
+    let chartMesesInstance = null;
+    function atualizarGraficoMeses() {
+      const ctx = document.getElementById('chartMeses').getContext('2d');
+      const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const eventosPorMes = new Array(12).fill(0);
+
+      orcamentos.forEach(evento => {
+        if (evento.data) {
+          // Usa apenas o mês da string YYYY-MM-DD
+          const [ano, mes] = evento.data.split('-');
+          const mesIndex = parseInt(mes, 10) - 1;
+          if (mesIndex >= 0 && mesIndex < 12) {
+            eventosPorMes[mesIndex]++;
+          }
+        }
+      });
+
+      if(chartMesesInstance) chartMesesInstance.destroy();
+      chartMesesInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: meses, datasets: [{ label: 'Eventos por Mês', data: eventosPorMes, backgroundColor: '#b52e8d' }] },
+        options: { responsive: true }
+      });
+    }
+
+    let chartStatusInstance = null;
+    function atualizarGraficoStatus() {
+      const ctx = document.getElementById('chartStatus').getContext('2d');
+      const eventosAceitos = orcamentos.filter(evento => evento.status === 'aceito').length;
+      const eventosPendentes = orcamentos.filter(evento => evento.status === 'pendente').length;
+      const total = eventosAceitos + eventosPendentes;
+
+      if (chartStatusInstance) chartStatusInstance.destroy();
+      chartStatusInstance = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['Aceitos', 'Pendentes'],
+          datasets: [{
+            data: [eventosAceitos, eventosPendentes],
+            backgroundColor: ['#27ae60', '#f1c40f'],
+            borderColor: ['#fff', '#fff'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                color: '#333',
+                font: { size: 16 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed;
+                  const percent = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                  return `${context.label}: ${value} (${percent}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function formatarData(dataISO) {
+      if (!dataISO) return '';
+      const [ano, mes, dia] = dataISO.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    // Inicialização
+    renderizarLista();
+    atualizarDashboard();
+
+    // Modal fechar ao clicar fora
+    window.onclick = function(event) {
+      const modal = document.getElementById("modalEdicao");
+      if (event.target === modal) {
+        fecharModal();
+      }
+    }
+  </script>
+</body>
+</html>
